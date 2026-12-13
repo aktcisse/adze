@@ -1,6 +1,6 @@
 // Lets Adze open with no internet after the first visit.
 // Change VERSION whenever the app changes, so phones pick up the new copy.
-const VERSION = 'adze-1.0.0';
+const VERSION = 'adze-1.0.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'more-sets.js',
   'g0-lessons.js', 'g1-lessons.js', 'g2-lessons.js', 'g3-lessons.js', 'g4-lessons.js', 'g5-lessons.js', 'g6-lessons.js', 'g7-lessons.js', 'g8-lessons.js',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
