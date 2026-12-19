@@ -306,8 +306,24 @@
     <h1>Math practice that gives hints, never answers.</h1>
     <p class="lede">When you get stuck, a hint tells you what to try next. It never tells you the answer — because the answer isn't the part that teaches you anything.</p>
 
+    <div class="login" id="loginBox" style="border:2px solid #ddd;border-radius:14px;padding:16px 18px;margin:18px 0;max-width:560px">
+      <div id="loginForm">
+        <p style="margin:0 0 8px;font-weight:600">Have a login code from your grown-up?</p>
+        <input id="kidCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="like JORDAN-1-9954-V7" aria-label="Your login code" style="font:inherit;padding:10px;border:1px solid #bbb;border-radius:10px;width:100%;max-width:300px;text-transform:uppercase">
+        <button class="btn primary" id="kidEnter" type="button">Enter</button>
+        <p id="kidMsg" style="color:#a33;margin:6px 0 0"></p>
+        <p style="margin:10px 0 0"><button class="btn" id="noPin" type="button">I do not have a PIN</button> <span class="small">Practise on your own. No code needed.</span></p>
+        <p class="small" style="margin:10px 0 0">Grown-ups: <a href="#grownups" id="toSignup">sign up for Multz</a> to make codes for your children.</p>
+      </div>
+      <div id="kidHello" hidden>
+        <p style="margin:0 0 8px;font-size:18px"><b id="kidName"></b></p>
+        <button class="btn primary" id="kidGo" type="button">Start practising</button>
+        <button class="btn" id="kidOut" type="button">Not you? Sign out</button>
+      </div>
+    </div>
+
     <div class="trust">
-      <div><b>No account. No answers saved.</b> Nobody signs up. Nothing you type is stored or sent anywhere. Your device only remembers which daily set you are up to.</div>
+      <div><b>No account. No answers saved.</b> Kids never sign up. Nothing you type is stored or sent anywhere. Your device only remembers which daily set you are up to, and your first name and grade if you use a login code.</div>
       <div><b>We tell you how checked it is.</b> Every set says, above the question, whether a person has read it through or whether it's still a draft.</div>
       <div><b>It matches your class.</b> You tell us what your class uses, and you get questions worked the same way.</div>
     </div>
@@ -422,7 +438,7 @@
     <p>So: questions worked the way your class works them, hints that refuse to finish the problem for you, and a page that tells you the truth about how carefully each set has been checked.</p>
 
     <h2>What we collect</h2>
-    <p><strong>Nothing about you.</strong> There is no account for kids. Nothing you type is stored, sent anywhere, or readable by anyone — including us. The grade and program you pick are held in the page while you're on it and never leave your device. Close the tab and your answers are gone. The one thing your device keeps is which daily set each grade is up to, so tomorrow starts at the next one. That is never sent anywhere. We don't ask for your name, your email or your school, and we never will. The only thing kept online is the owner's own fixes to questions, so every child sees the corrected question.</p>
+    <p><strong>Nothing about you.</strong> There is no account for kids. Nothing you type is stored, sent anywhere, or readable by anyone — including us. The grade and program you pick are held in the page while you're on it and never leave your device. Close the tab and your answers are gone. Your device keeps which daily set each grade is up to, so tomorrow starts at the next one. If a child types a login code from Multz, the device also keeps their first name and grade so it can greet them; Sign out removes it. That is never sent anywhere. We don't ask for your name, your email or your school, and we never will. The only thing kept online is the owner's own fixes to questions, so every child sees the corrected question.</p>
     <p class="small">One thing worth saying plainly, because "we send nothing" should mean it: this page loads its lettering from Google Fonts, so your browser does make one request to Google for those font files — the same as on most websites. Nothing about you or your answers goes with it, and there is no tracking script, no analytics and no advertising pixel anywhere on this site. If we ever drop that font request, this paragraph goes with it.</p>
 
     <h2>How the questions get made</h2>
@@ -2672,7 +2688,49 @@
   var renderBeforeFix = render;
   render = function () { renderBeforeFix(); };
 
+  /* ---------- Kid login code from Multz (Abdoul, Dec 2026). Optional: "I do not have a PIN"
+     goes straight to practice. Adze cannot look anything up: it only checks the code is
+     typed right (the last 2 letters catch typos), greets the child and picks their grade.
+     Only the first name and grade are remembered, on this device. Nothing is sent. */
+  var KID_KEY = 'adze-kid-v1';
+  function codeCheck(body) {
+    var CK = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', h = 7;
+    for (var i = 0; i < body.length; i++) h = (h * 31 + body.charCodeAt(i)) % 1024;
+    return CK[h >> 5] + CK[h & 31];
+  }
+  function readCode(raw) {
+    var t = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    var m = t.match(/^([A-Z]{1,12})-(K|[1-8])-(\d{4})-([A-Z0-9]{2})$/);
+    if (!m) return null;
+    if (codeCheck(m[1] + '-' + m[2] + '-' + m[3]) !== m[4]) return null;
+    return { name: m[1].charAt(0) + m[1].slice(1).toLowerCase(), grade: m[2] === 'K' ? 0 : +m[2] };
+  }
+  function kidLoad() { try { return JSON.parse(localStorage.getItem(KID_KEY) || 'null'); } catch (e) { return null; } }
+  function kidShow() {
+    var k = kidLoad();
+    document.getElementById('loginForm').hidden = !!k;
+    document.getElementById('kidHello').hidden = !k;
+    if (k) {
+      document.getElementById('kidName').textContent = 'Hi ' + k.name + '! You are in ' + gradeLabel(k.grade) + '.';
+      if (pickGrade !== k.grade) { pickGrade = k.grade; pickSet = todayIdx(k.grade); pickLesson = -1; applyPick(); }
+    }
+  }
+  document.getElementById('kidEnter').addEventListener('click', function () {
+    var box = document.getElementById('kidCode'), k = readCode(box.value), msg = document.getElementById('kidMsg');
+    if (!k) { msg.textContent = 'That code does not look right. Check each letter and number, or ask your grown-up.'; box.focus(); return; }
+    msg.textContent = '';
+    try { localStorage.setItem(KID_KEY, JSON.stringify(k)); } catch (e) {}
+    box.value = '';
+    kidShow();
+  });
+  document.getElementById('kidCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('kidEnter').click(); });
+  document.getElementById('kidOut').addEventListener('click', function () { try { localStorage.removeItem(KID_KEY); } catch (e) {} kidShow(); });
+  document.getElementById('kidGo').addEventListener('click', function () { go('setup', true); });
+  document.getElementById('noPin').addEventListener('click', function () { go('setup', true); });
+  document.getElementById('toSignup').addEventListener('click', function (e) { e.preventDefault(); go('grownups', true); });
+
   applyPick();
+  kidShow();
   var start = (location.hash || '').replace('#', '');
   go(PAGES.some(function (p) { return p.id === start; }) ? start : 'home', false);
 </script>

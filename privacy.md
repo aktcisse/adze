@@ -1,6 +1,6 @@
 # Adze privacy policy
 
-Last updated: December 16, 2026. This covers the Adze app and website (aktcisse.github.io/adze).
+Last updated: December 19, 2026. This covers the Adze app and website (aktcisse.github.io/adze).
 
 **In short:** Adze does not collect, save or share any personal information about anyone, including children. There are no accounts, no ads and no tracking.
 
@@ -10,11 +10,11 @@ Adze is free math practice for children from Kindergarten to Grade 8. Children a
 
 ## What we collect
 
-**Nothing.** Nobody signs up and nobody is asked for a name, email, age, photo or location. Answers you type are checked on your device and are not stored or sent anywhere.
+**Nothing.** Kids never sign up, and Adze never asks for an email, age, photo or location. Answers you type are checked on your device and are not stored or sent anywhere.
 
 ## What stays on your device
 
-Your device remembers only which daily set you are up to, so you can carry on tomorrow. This stays on the device and is never sent to us. Clearing the app's data or the browser's data removes it.
+Your device remembers which daily set you are up to, so you can carry on tomorrow. If a child types a login code from their grown-up, the device also remembers their first name and grade, so Adze can say hello and pick the right grade. The code is only checked on the device: Adze cannot look anyone up. None of this is ever sent to us. "Not you? Sign out" removes the name and grade, and clearing the app's data or the browser's data removes everything.
 
 ## Read it to me
 
